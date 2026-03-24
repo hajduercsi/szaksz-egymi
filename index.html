@@ -1,0 +1,1110 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pedagógiai szakszolgálat és EGYMI – Teszt</title>
+  <style>
+    :root{
+      --bg:#f4f7fb;
+      --card:#ffffff;
+      --ink:#1f2937;
+      --muted:#6b7280;
+      --line:#d7deea;
+      --accent:#1d4ed8;
+      --ok:#166534;
+      --ok-bg:#dcfce7;
+      --bad:#991b1b;
+      --bad-bg:#fee2e2;
+      --warn:#92400e;
+      --warn-bg:#fef3c7;
+      --shadow:0 10px 26px rgba(15,23,42,.08);
+      --radius:16px;
+    }
+
+    *{box-sizing:border-box}
+    html,body{margin:0;padding:0}
+    body{
+      font-family: Arial, Helvetica, sans-serif;
+      background:var(--bg);
+      color:var(--ink);
+      line-height:1.5;
+    }
+
+    .wrap{
+      max-width:980px;
+      margin:0 auto;
+      padding:16px;
+    }
+
+    .hero, .summary, .question, .footer-actions, .lock-box, .intro-box{
+      background:var(--card);
+      border:1px solid var(--line);
+      border-radius:var(--radius);
+      box-shadow:var(--shadow);
+    }
+
+    .hero{
+      padding:20px;
+      margin-bottom:16px;
+    }
+
+    h1{
+      margin:0 0 8px 0;
+      font-size:1.7rem;
+      line-height:1.2;
+    }
+
+    .sub{
+      margin:0;
+      color:var(--muted);
+      font-size:0.98rem;
+    }
+
+    .intro-box{
+      padding:16px;
+      margin-bottom:16px;
+    }
+
+    .summary{
+      display:none;
+      padding:18px;
+      margin-bottom:16px;
+      border-left:8px solid var(--accent);
+    }
+
+    .summary h2{
+      margin:0 0 10px 0;
+      font-size:1.35rem;
+    }
+
+    .summary-grid{
+      display:grid;
+      grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
+      gap:12px;
+      margin-top:12px;
+    }
+
+    .summary-item{
+      background:#f8fafc;
+      border:1px solid var(--line);
+      border-radius:12px;
+      padding:12px;
+    }
+
+    .summary-item .label{
+      font-size:.9rem;
+      color:var(--muted);
+      margin-bottom:4px;
+    }
+
+    .summary-item .value{
+      font-size:1.35rem;
+      font-weight:700;
+    }
+
+    form{
+      margin:0;
+    }
+
+    .question{
+      padding:18px;
+      margin-bottom:16px;
+    }
+
+    .question h3{
+      margin:0 0 12px 0;
+      font-size:1.1rem;
+    }
+
+    .meta{
+      display:inline-block;
+      margin-bottom:10px;
+      font-size:.85rem;
+      color:#0f172a;
+      background:#e8eefc;
+      border:1px solid #c9d7fb;
+      padding:4px 10px;
+      border-radius:999px;
+    }
+
+    .options{
+      display:grid;
+      gap:10px;
+      margin-top:8px;
+    }
+
+    .option{
+      display:flex;
+      align-items:flex-start;
+      gap:10px;
+      padding:12px;
+      border:1px solid var(--line);
+      border-radius:12px;
+      background:#fbfdff;
+    }
+
+    .option input{
+      margin-top:3px;
+      transform:scale(1.12);
+    }
+
+    .option label{
+      flex:1;
+      cursor:pointer;
+    }
+
+    .fill-line{
+      margin:10px 0 12px 0;
+      font-size:1rem;
+      padding:12px;
+      border:1px dashed #bfd0ee;
+      border-radius:12px;
+      background:#f8fbff;
+    }
+
+    select, input[type="password"]{
+      width:100%;
+      max-width:100%;
+      padding:12px;
+      border:1px solid #bcc8da;
+      border-radius:10px;
+      font-size:1rem;
+      background:#fff;
+    }
+
+    .pairing-table{
+      width:100%;
+      border-collapse:separate;
+      border-spacing:0 10px;
+      margin-top:8px;
+    }
+
+    .pairing-table th{
+      text-align:left;
+      font-size:.95rem;
+      color:var(--muted);
+      padding:0 8px 4px 8px;
+    }
+
+    .pairing-table td{
+      vertical-align:top;
+      padding:8px;
+    }
+
+    .def-list{
+      background:#f8fafc;
+      border:1px solid var(--line);
+      border-radius:12px;
+      padding:12px;
+      margin-bottom:12px;
+    }
+
+    .def-list ol{
+      margin:0;
+      padding-left:24px;
+    }
+
+    .def-list li{
+      margin-bottom:10px;
+    }
+
+    .result{
+      margin-top:14px;
+      padding:12px;
+      border-radius:12px;
+      border:1px solid var(--line);
+      display:none;
+    }
+
+    .result.correct{
+      display:block;
+      background:var(--ok-bg);
+      border-color:#86efac;
+    }
+
+    .result.incorrect{
+      display:block;
+      background:var(--bad-bg);
+      border-color:#fca5a5;
+    }
+
+    .result .status{
+      font-weight:700;
+      margin-bottom:8px;
+    }
+
+    .result .small{
+      color:#334155;
+      font-size:.96rem;
+      margin-top:6px;
+    }
+
+    .footer-actions{
+      padding:18px;
+      margin-bottom:16px;
+      text-align:center;
+    }
+
+    button{
+      appearance:none;
+      border:none;
+      border-radius:12px;
+      padding:14px 18px;
+      font-size:1rem;
+      font-weight:700;
+      cursor:pointer;
+    }
+
+    .primary{
+      background:var(--accent);
+      color:#fff;
+      min-width:220px;
+    }
+
+    .secondary{
+      background:#0f172a;
+      color:#fff;
+    }
+
+    .ghost{
+      background:#eef2ff;
+      color:#1e3a8a;
+      border:1px solid #c7d2fe;
+    }
+
+    .lock-box{
+      padding:18px;
+      margin:16px 0;
+      border-left:8px solid #f59e0b;
+      background:linear-gradient(180deg,#fff,#fffdf8);
+    }
+
+    .lock-box.invalid{
+      border-left-color:#dc2626;
+      background:linear-gradient(180deg,#fff,#fff7f7);
+    }
+
+    .lock-box h2{
+      margin:0 0 10px 0;
+      font-size:1.25rem;
+    }
+
+    .lock-box p{
+      margin:8px 0;
+    }
+
+    .lock-controls{
+      display:grid;
+      gap:10px;
+      margin-top:12px;
+      grid-template-columns:1fr;
+    }
+
+    .pin-row{
+      display:grid;
+      gap:10px;
+      grid-template-columns:1fr;
+      align-items:center;
+      max-width:360px;
+    }
+
+    .pin-message{
+      font-size:.95rem;
+      margin-top:8px;
+      min-height:1.4em;
+      color:var(--bad);
+      font-weight:700;
+    }
+
+    .muted{
+      color:var(--muted);
+    }
+
+    .hidden{
+      display:none !important;
+    }
+
+    .disabled-layer{
+      pointer-events:none;
+      opacity:.72;
+    }
+
+    .question-number{
+      font-weight:700;
+      color:#1e3a8a;
+      margin-right:6px;
+    }
+
+    .legend{
+      font-size:.92rem;
+      color:var(--muted);
+      margin-top:8px;
+    }
+
+    @media (max-width: 720px){
+      body{
+        font-size:16px;
+      }
+      h1{
+        font-size:1.4rem;
+      }
+      .question{
+        padding:14px;
+      }
+      .summary-item .value{
+        font-size:1.2rem;
+      }
+      .primary{
+        width:100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="hero">
+      <h1>Pedagógiai szakszolgálat és EGYMI – 20 kérdéses teszt</h1>
+      <p class="sub">Témák: pedagógiai szakszolgálati feladatok, EGYMI szerepe, szolgáltatásai, együttműködése és gyakorlati kihívásai.</p>
+    </div>
+
+    <div id="topLockArea"></div>
+
+    <div class="intro-box">
+      <strong>Fontos:</strong> a tesztet egy ülésben kell kitölteni. Ha az oldal háttérbe kerül, elnavigálsz, vagy másik alkalmazásra váltasz, a teszt érvénytelen lesz.
+      <div class="legend">A végén az <strong>Értékelés</strong> gomb megnyomása után a rendszer kiértékeli a válaszokat, majd a teszt lezárt állapotba kerül.</div>
+    </div>
+
+    <div id="summary" class="summary" aria-live="polite">
+      <h2>Eredmény</h2>
+      <div class="summary-grid">
+        <div class="summary-item">
+          <div class="label">Helyes válaszok száma</div>
+          <div class="value" id="correctCount">0 / 20</div>
+        </div>
+        <div class="summary-item">
+          <div class="label">Százalékos eredmény</div>
+          <div class="value" id="percentValue">0%</div>
+        </div>
+        <div class="summary-item">
+          <div class="label">Érdemjegy</div>
+          <div class="value" id="gradeValue">1 (elégtelen)</div>
+        </div>
+      </div>
+    </div>
+
+    <form id="quizForm" novalidate></form>
+
+    <div class="footer-actions" id="actionBox">
+      <button type="button" class="primary" id="submitBtn">Értékelés</button>
+    </div>
+
+    <div id="bottomLockArea"></div>
+  </div>
+
+  <script>
+    const ADMIN_PIN = '2023';
+    const STORAGE_KEY = 'pedszakszolgalat_egymi_quiz_lock_v1';
+
+    const quizData = [
+      {
+        id: 1,
+        type: 'mcq',
+        source: 'Szakszolgálat',
+        prompt: 'Melyik rendelet szabályozza a pedagógiai szakszolgálati intézmények működését a tananyag szerint?',
+        options: [
+          '15/2013. (II. 26.) EMMI rendelet',
+          '20/2012. (VIII. 31.) EMMI rendelet',
+          '2011. évi CXC. törvény',
+          '326/2013. (VIII. 30.) Korm. rendelet'
+        ],
+        correct: '15/2013. (II. 26.) EMMI rendelet'
+      },
+      {
+        id: 2,
+        type: 'error',
+        source: 'EGYMI',
+        prompt: 'Melyik állítás helytelen az EGYMI-ről?',
+        options: [
+          'Az EGYMI szakmai központként is működik, nem csupán hagyományos iskolaként.',
+          'Az EGYMI egyik feladata az utazó gyógypedagógiai ellátás biztosítása.',
+          'Az EGYMI kizárólag a saját falain belül dolgozik, külső intézményekkel nem működik együtt.',
+          'Az EGYMI segítheti a többségi intézményeket az SNI tanulók befogadásában.'
+        ],
+        correct: 'Az EGYMI kizárólag a saját falain belül dolgozik, külső intézményekkel nem működik együtt.'
+      },
+      {
+        id: 3,
+        type: 'fill',
+        source: 'Szakszolgálat',
+        prompt: 'Egészítsd ki a mondatot a helyes kifejezéssel.',
+        text: 'A logopédiai ellátás feladata a hangképzés, a beszéd, a nyelvi képesség zavaraihoz és a specifikus tanulási zavarokhoz kapcsolódó prevenciós, állapotmegismerési és _________ tevékenység.',
+        options: ['terápiás', 'mérésügyi', 'felvételi', 'finanszírozási'],
+        correct: 'terápiás'
+      },
+      {
+        id: 4,
+        type: 'pair',
+        source: 'EGYMI',
+        prompt: 'Párosítsd a fogalmakat a megfelelő meghatározásokkal.',
+        pairs: [
+          {
+            term: 'Szegregáció',
+            definition: 'A sajátos nevelési igényű tanuló elkülönített oktatása a többiektől.'
+          },
+          {
+            term: 'Integráció',
+            definition: 'Az SNI gyermek/tanuló a többségi intézményben, ép társaikkal együtt van.'
+          },
+          {
+            term: 'Inklúzió',
+            definition: 'A környezet mindenben alkalmazkodik, hogy a gyermek valódi, teljes részvételhez jusson.'
+          },
+          {
+            term: 'Paradigmaváltás',
+            definition: 'Szemléleti elmozdulás, szemléletváltás - amely az SNI oktatásában új megközelítést hozott.'
+          }
+        ]
+      },
+      {
+        id: 5,
+        type: 'mcq',
+        source: 'Szakszolgálat',
+        prompt: 'Melyik feladat kapcsolódik a pályaválasztási tanácsadáshoz?',
+        options: [
+          'A tanuló adottságainak, tanulási képességének és irányultságának vizsgálata',
+          'A 3 és 5 éves gyermekek kötelező logopédiai szűrése',
+          'A központi idegrendszeri sérültek konduktív nevelése',
+          'Az iskolaorvos által előírt gyógytestnevelés megszervezése'
+        ],
+        correct: 'A tanuló adottságainak, tanulási képességének és irányultságának vizsgálata'
+      },
+      {
+        id: 6,
+        type: 'error',
+        source: 'Szakszolgálat',
+        prompt: 'Melyik állítás helytelen a nevelési tanácsadásról?',
+        options: [
+          'Prevenciós tevékenységet is magában foglal.',
+          'Segítséget nyújthat a családi, óvodai és iskolai neveléshez.',
+          'Csak középiskolás tanulókkal foglalkozik, óvodásokkal nem.',
+          'Konzultációs lehetőséget kínálhat szülőknek és pedagógusoknak.'
+        ],
+        correct: 'Csak középiskolás tanulókkal foglalkozik, óvodásokkal nem.'
+      },
+      {
+        id: 7,
+        type: 'fill',
+        source: 'EGYMI',
+        prompt: 'Egészítsd ki a mondatot a helyes szókapcsolattal.',
+        text: 'A 2003-as törvénymódosítás teremtette meg az EGYMI _________ kereteit.',
+        options: ['jogszabályi', 'pénzügyi', 'teremhasználati', 'vizsgaszervezési'],
+        correct: 'jogszabályi'
+      },
+      {
+        id: 8,
+        type: 'pair',
+        source: 'Szakszolgálat',
+        prompt: 'Párosítsd a szakszolgálati területet a hozzá tartozó jellemzővel.',
+        pairs: [
+          {
+            term: 'Gyógytestnevelés',
+            definition: 'Az iskolákban zajló speciális egészségügyi célú testnevelési foglalkoztatás.'
+          },
+          {
+            term: 'Konduktív pedagógiai ellátás',
+            definition: 'A központi idegrendszeri sérültek nevelése, fejlesztése és gondozása.'
+          },
+          {
+            term: 'Iskolapszichológiai, óvodapszichológiai ellátás',
+            definition: 'A pszichológusok munkájának összefogása és segítése.'
+          },
+          {
+            term: 'Tehetséggondozás',
+            definition: 'A korai tehetségfelismeréshez kapcsolódó vizsgálat, tanácsadás és konzultáció.'
+          }
+        ]
+      },
+      {
+        id: 9,
+        type: 'mcq',
+        source: 'EGYMI',
+        prompt: 'Mi jellemző az EGYMI falain belüli intenzív fejlesztésre a tananyag szerint?',
+        options: [
+          'Kisebb létszámú csoportok, több segítség és egyénre szabott tanítás',
+          'Nagy létszámú csoportok, egységes ütem és kevesebb differenciálás',
+          'Elsősorban távoktatási forma, személyes fejlesztés nélkül',
+          'Főként adminisztratív támogatás, közvetlen fejlesztés helyett'
+        ],
+        correct: 'Kisebb létszámú csoportok, több segítség és egyénre szabott tanítás'
+      },
+      {
+        id: 10,
+        type: 'error',
+        source: 'EGYMI',
+        prompt: 'Melyik állítás helytelen az utazó gyógypedagógus szerepéről?',
+        options: [
+          'Közvetlen segítséget is adhat a diáknak egyéni vagy kiscsoportos formában.',
+          'A befogadó pedagógusnak is nyújthat konzultációt és közös tervezést.',
+          'Feladata kizárólag az adminisztratív ellenőrzés, fejlesztő munka nélkül.',
+          'A munkája a többségi intézményekben folyó SNI ellátást is támogatja.'
+        ],
+        correct: 'Feladata kizárólag az adminisztratív ellenőrzés, fejlesztő munka nélkül.'
+      },
+      {
+        id: 11,
+        type: 'fill',
+        source: 'Szakszolgálat',
+        prompt: 'Egészítsd ki a mondatot a helyes kifejezéssel.',
+        text: 'A szakszolgálatban a járási szakértői vizsgálatok elsősorban _________ céljából történnek.',
+        options: ['BTMN', 'érettségi', 'fegyelmi', 'szakképzési'],
+        correct: 'BTMN'
+      },
+      {
+        id: 12,
+        type: 'mcq',
+        source: 'Szakszolgálat',
+        prompt: 'Hol működik a pedagógiai szakszolgálat székhelyintézménye a bemutatott ábra szerint?',
+        options: [
+          'Miskolcon',
+          'Kazincbarcikán',
+          'Sárospatakon',
+          'Tokajban'
+        ],
+        correct: 'Miskolcon'
+      },
+      {
+        id: 13,
+        type: 'pair',
+        source: 'EGYMI',
+        prompt: 'Párosítsd a szolgáltatást a megfelelő területhez.',
+        pairs: [
+          {
+            term: 'Logopédiai terápia',
+            definition: 'Pedagógiai terápia'
+          },
+          {
+            term: 'Szenzomotoros terápiák',
+            definition: 'Pedagógiai terápia'
+          },
+          {
+            term: 'Gyógytorna',
+            definition: 'Egészségügyi rehabilitáció'
+          },
+          {
+            term: 'Gyógylovaglás',
+            definition: 'Egészségügyi rehabilitáció'
+          }
+        ]
+      },
+      {
+        id: 14,
+        type: 'error',
+        source: 'Szakszolgálat',
+        prompt: 'Melyik állítás helytelen a logopédiai ellátásról?',
+        options: [
+          'Kapcsolódik a diszlexia, diszgráfia és diszkalkulia területéhez.',
+          'A 3 és 5 éves gyermekek logopédiai szűrése az óvodában.',
+          'A szűrés eredménye alapján terápiát szerveznek.',
+          'Célja az iskolai idegen nyelvi fejlesztés.'
+        ],
+        correct: 'Kizárólag a középiskolai idegen nyelvi kiejtés javítása a célja.'
+      },
+      {
+        id: 15,
+        type: 'mcq',
+        source: 'EGYMI',
+        prompt: 'Mi volt a törvényalkotói cél az EGYMI létrehozásakor?',
+        options: [
+          'Olyan multifunkcionális intézmény létrehozása, amely a súlyosabb eseteket ellátja, és támogatja a többségi iskolákat is',
+          'Csak a speciális intézmények számának csökkentése, szakmai feladatok nélkül',
+          'Az SNI tanulók kizárólagos online oktatásának bevezetése',
+          'A pedagógiai szakszolgálatok teljes kiváltása egyetlen intézménnyel'
+        ],
+        correct: 'Olyan multifunkcionális intézmény létrehozása, amely a súlyosabb eseteket ellátja, és támogatja a többségi iskolákat is'
+      },
+      {
+        id: 16,
+        type: 'fill',
+        source: 'EGYMI',
+        prompt: 'Egészítsd ki a mondatot a helyes szókapcsolattal.',
+        text: 'Az EGYMI együttműködő partnerei között a többségi iskolák és óvodák mellett a szülők is megjelennek, mint _________ partnerek.',
+        options: ['nélkülözhetetlen', 'alkalmi', 'másodlagos', 'formális'],
+        correct: 'nélkülözhetetlen'
+      },
+      {
+        id: 17,
+        type: 'error',
+        source: 'EGYMI',
+        prompt: 'Melyik állítás helytelen a rendszer gyakorlati kihívásairól?',
+        options: [
+          'A szakemberhiány egyes régiókban komoly probléma lehet.',
+          'Az egyenlőtlen területi lefedettség miatt egyes településeken korlátozott az elérés.',
+          'Az együttműködési nehézségek akadályozhatják a partneri viszony kialakulását.',
+          'A tananyag szerint a rendszernek jelenleg nincsenek strukturális vagy emberi nehézségei.'
+        ],
+        correct: 'A tananyag szerint a rendszernek jelenleg nincsenek strukturális vagy emberi nehézségei.'
+      },
+      {
+        id: 18,
+        type: 'mcq',
+        source: 'Szakszolgálat',
+        prompt: 'Melyik állítás igaz a gyógypedagógiai tanácsadás, korai fejlesztés és gondozás feladatáról?',
+        options: [
+          'A korai fejlesztés a születéstől kezdve egészen az iskolakezdésig tartó folyamat lehet.',
+          '3 éves kor felett érdemes elkezdeni a szakemberhez járást, amikor elég érett hozzá.',
+          'Kizárólag a mozgáskoordináció javítása, fejlesztése a fő célja.',
+          'A foglalkozásokon a szülők nem vehetnek részt, csak a gyógypedagógus és a gyermek.'
+        ],
+        correct: 'Mozgás-, kognitív, szociális és nyelvi fejlesztés'
+      },
+      {
+        id: 19,
+        type: 'pair',
+        source: 'Szakszolgálat',
+        prompt: 'Párosítsd a fogalmat a megfelelő meghatározással.',
+        pairs: [
+          {
+            term: 'Megyei szakértői bizottság',
+            definition: 'Az SNI céljából végzett szakértői vizsgálatokhoz kapcsolódó terület.'
+          },
+          {
+            term: 'Járási szakértői vizsgálat',
+            definition: 'A BTMN vizsgálatokhoz kapcsolódó ellátási szint.'
+          },
+          {
+            term: 'Pályaválasztási tanácsadás',
+            definition: 'A tanuló adottságainak és irányultságának vizsgálatára is kiterjedő tevékenység.'
+          },
+          {
+            term: 'Tagintézmény',
+            definition: 'A szakszolgálati szervezeten belül működő helyi intézményi egység.'
+          }
+        ]
+      },
+      {
+        id: 20,
+        type: 'fill',
+        source: 'EGYMI',
+        prompt: 'Egészítsd ki a mondatot a helyes szóval.',
+        text: 'Az utazó gyógypedagógus közvetlen segítségének egyik célja a konkrét részképességek célzott _________.',
+        options: ['fejlesztése', 'minősítése', 'ellenőrzése', 'lezárása'],
+        correct: 'fejlesztése'
+      }
+    ];
+
+    const quizForm = document.getElementById('quizForm');
+    const summaryBox = document.getElementById('summary');
+    const correctCountEl = document.getElementById('correctCount');
+    const percentValueEl = document.getElementById('percentValue');
+    const gradeValueEl = document.getElementById('gradeValue');
+    const submitBtn = document.getElementById('submitBtn');
+    const actionBox = document.getElementById('actionBox');
+    const topLockArea = document.getElementById('topLockArea');
+    const bottomLockArea = document.getElementById('bottomLockArea');
+
+    let quizLocked = false;
+    let submitted = false;
+    let pageInitialized = false;
+
+    function shuffle(array){
+      const arr = [...array];
+      for(let i = arr.length - 1; i > 0; i--){
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
+    function esc(str){
+      return String(str)
+        .replaceAll('&','&amp;')
+        .replaceAll('<','&lt;')
+        .replaceAll('>','&gt;')
+        .replaceAll('"','&quot;')
+        .replaceAll("'","&#39;");
+    }
+
+    function getGrade(percent){
+      if(percent <= 39) return '1 (elégtelen)';
+      if(percent <= 49) return '2 (elégséges)';
+      if(percent <= 59) return '3 (közepes)';
+      if(percent <= 79) return '4 (jó)';
+      return '5 (jeles)';
+    }
+
+    function saveLockState(state){
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function getLockState(){
+      try{
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? JSON.parse(raw) : null;
+      }catch(e){
+        return null;
+      }
+    }
+
+    function clearLockState(){
+      localStorage.removeItem(STORAGE_KEY);
+    }
+
+    function disableQuizUI(){
+      quizLocked = true;
+      quizForm.classList.add('disabled-layer');
+      const allInputs = quizForm.querySelectorAll('input, select, button, textarea');
+      allInputs.forEach(el => el.disabled = true);
+      submitBtn.disabled = true;
+      submitBtn.classList.add('hidden');
+    }
+
+    function enableQuizUI(){
+      quizLocked = false;
+      quizForm.classList.remove('disabled-layer');
+      const allInputs = quizForm.querySelectorAll('input, select');
+      allInputs.forEach(el => el.disabled = false);
+      submitBtn.disabled = false;
+      submitBtn.classList.remove('hidden');
+    }
+
+    function renderLockBox(type){
+      if(type === 'invalidated'){
+        const state = getLockState();
+        const html = `
+          <div class="lock-box invalid">
+            <h2>Sajnálom, a teszted érvénytelen lett! :(</h2>
+            <p>A teszt ezen az eszközön és ebben a böngészőben zárolva maradt.</p>
+            <p class="muted">Tanári feloldáshoz PIN-kód szükséges.</p>
+            <div class="lock-controls">
+              <div class="pin-row">
+                <input type="password" id="unlockPinInvalid" placeholder="Tanári PIN-kód" autocomplete="off" inputmode="numeric" />
+                <button type="button" class="secondary" onclick="unlockQuiz('invalidated')">Feloldás PIN-kóddal</button>
+              </div>
+              <div class="pin-message" id="pinMsgInvalid"></div>
+            </div>
+          </div>
+        `;
+        topLockArea.innerHTML = html;
+      } else if(type === 'submitted'){
+        const html = `
+          <div class="lock-box">
+            <h2>Lezárt teszt.</h2>
+            <p>A teszt kiértékelése megtörtént. A fenti eredmények és a kérdésenkénti javítások megtekinthetők.</p>
+            <p class="muted">Újranyitás csak tanári PIN-kóddal lehetséges.</p>
+            <div class="lock-controls">
+              <div class="pin-row">
+                <input type="password" id="unlockPinSubmitted" placeholder="Tanári PIN-kód" autocomplete="off" inputmode="numeric" />
+                <button type="button" class="secondary" onclick="unlockQuiz('submitted')">Feloldás PIN-kóddal</button>
+              </div>
+              <div class="pin-message" id="pinMsgSubmitted"></div>
+            </div>
+          </div>
+        `;
+        bottomLockArea.innerHTML = html;
+      }
+    }
+
+    window.unlockQuiz = function(type){
+      const pinInput = document.getElementById(type === 'invalidated' ? 'unlockPinInvalid' : 'unlockPinSubmitted');
+      const msg = document.getElementById(type === 'invalidated' ? 'pinMsgInvalid' : 'pinMsgSubmitted');
+
+      if(!pinInput) return;
+      if(pinInput.value !== ADMIN_PIN){
+        msg.textContent = 'Hibás PIN-kód.';
+        return;
+      }
+
+      clearLockState();
+      msg.textContent = '';
+      topLockArea.innerHTML = '';
+      bottomLockArea.innerHTML = '';
+      summaryBox.style.display = 'none';
+      submitted = false;
+      quizLocked = false;
+      renderQuiz();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+
+    function invalidateQuiz(){
+      if(quizLocked || submitted) return;
+      saveLockState({
+        status:'invalidated',
+        timestamp: Date.now()
+      });
+      disableQuizUI();
+      renderLockBox('invalidated');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function createOptionHTML(name, value, text, qid){
+      const optionId = `${name}_${qid}_${Math.random().toString(36).slice(2,8)}`;
+      return `
+        <div class="option">
+          <input id="${optionId}" type="radio" name="${name}" value="${esc(value)}">
+          <label for="${optionId}">${esc(text)}</label>
+        </div>
+      `;
+    }
+
+    function renderQuiz(){
+      topLockArea.innerHTML = '';
+      bottomLockArea.innerHTML = '';
+      quizForm.innerHTML = '';
+
+      const renderData = quizData.map(q => JSON.parse(JSON.stringify(q)));
+
+      renderData.forEach((q, index) => {
+        const box = document.createElement('section');
+        box.className = 'question';
+        box.dataset.qid = q.id;
+
+        let inner = `
+          <div class="meta">${esc(q.source)} · ${q.type === 'mcq' ? 'Egyszerű feleletválasztás' : q.type === 'error' ? 'Hibakereső feleletválasztás' : q.type === 'fill' ? 'Mondatkiegészítés' : 'Fogalom párosítása meghatározással'}</div>
+          <h3><span class="question-number">${index + 1}.</span>${esc(q.prompt)}</h3>
+        `;
+
+        if(q.type === 'mcq' || q.type === 'error'){
+          const options = shuffle(q.options);
+          inner += `<div class="options">`;
+          options.forEach(opt => {
+            inner += createOptionHTML(`q_${q.id}`, opt, opt, q.id);
+          });
+          inner += `</div>`;
+        }
+
+        if(q.type === 'fill'){
+          const options = shuffle(q.options);
+          inner += `<div class="fill-line">${esc(q.text)}</div>`;
+          inner += `<select name="q_${q.id}" aria-label="Válasz kiválasztása">
+            <option value="">-- Válassz egy lehetőséget --</option>
+            ${options.map(opt => `<option value="${esc(opt)}">${esc(opt)}</option>`).join('')}
+          </select>`;
+        }
+
+        if(q.type === 'pair'){
+          const defs = shuffle(q.pairs.map(p => p.definition));
+          q._defMap = defs;
+          inner += `<div class="def-list"><strong>Meghatározások:</strong><ol>`;
+          defs.forEach((d, i) => {
+            inner += `<li><strong>${String.fromCharCode(65+i)}.</strong> ${esc(d)}</li>`;
+          });
+          inner += `</ol></div>`;
+
+          inner += `
+            <table class="pairing-table">
+              <thead>
+                <tr>
+                  <th>Fogalom</th>
+                  <th>Választott betűjel</th>
+                </tr>
+              </thead>
+              <tbody>
+          `;
+          q.pairs.forEach((pair, i) => {
+            inner += `
+              <tr>
+                <td>${esc(pair.term)}</td>
+                <td>
+                  <select name="q_${q.id}_pair_${i}" aria-label="${esc(pair.term)} párosítása">
+                    <option value="">-- Válassz --</option>
+                    ${defs.map((d, idx) => `<option value="${esc(d)}">${String.fromCharCode(65+idx)}</option>`).join('')}
+                  </select>
+                </td>
+              </tr>
+            `;
+          });
+          inner += `</tbody></table>`;
+        }
+
+        inner += `<div class="result" id="result_${q.id}"></div>`;
+        box.innerHTML = inner;
+        quizForm.appendChild(box);
+      });
+
+      enableQuizUI();
+    }
+
+    function readAnswer(q){
+      if(q.type === 'mcq' || q.type === 'error'){
+        const checked = document.querySelector(`input[name="q_${q.id}"]:checked`);
+        return checked ? checked.value : '';
+      }
+      if(q.type === 'fill'){
+        const sel = document.querySelector(`select[name="q_${q.id}"]`);
+        return sel ? sel.value : '';
+      }
+      if(q.type === 'pair'){
+        return q.pairs.map((pair, i) => {
+          const sel = document.querySelector(`select[name="q_${q.id}_pair_${i}"]`);
+          return {
+            term: pair.term,
+            selected: sel ? sel.value : '',
+            correct: pair.definition
+          };
+        });
+      }
+      return '';
+    }
+
+    function pairAnswerToText(pairAnswers){
+      return pairAnswers.map(item => {
+        const chosen = item.selected ? item.selected : 'nincs válasz';
+        return `<div class="small"><strong>${esc(item.term)}:</strong> saját válasz: ${esc(chosen)}<br><strong>Helyes válasz:</strong> ${esc(item.correct)}</div>`;
+      }).join('');
+    }
+
+    function evaluateQuiz(){
+      if(quizLocked || submitted) return;
+
+      let score = 0;
+
+      quizData.forEach(q => {
+        const resultBox = document.getElementById(`result_${q.id}`);
+        const userAnswer = readAnswer(q);
+        let correct = false;
+        let html = '';
+
+        if(q.type === 'mcq' || q.type === 'error' || q.type === 'fill'){
+          correct = userAnswer === q.correct;
+          if(correct) score += 1;
+          html = `
+            <div class="status">${correct ? 'Helyes válasz.' : 'Helytelen válasz.'}</div>
+            <div class="small"><strong>Saját válasz:</strong> ${userAnswer ? esc(userAnswer) : 'nincs válasz'}</div>
+            <div class="small"><strong>Helyes válasz:</strong> ${esc(q.correct)}</div>
+          `;
+        }
+
+        if(q.type === 'pair'){
+          correct = userAnswer.every(item => item.selected === item.correct);
+          if(correct) score += 1;
+          html = `
+            <div class="status">${correct ? 'Helyes párosítás.' : 'Helytelen párosítás.'}</div>
+            ${pairAnswerToText(userAnswer)}
+          `;
+        }
+
+        resultBox.className = `result ${correct ? 'correct' : 'incorrect'}`;
+        resultBox.innerHTML = html;
+      });
+
+      const percent = Math.round((score / quizData.length) * 100);
+      const grade = getGrade(percent);
+
+      correctCountEl.textContent = `${score} / ${quizData.length}`;
+      percentValueEl.textContent = `${percent}%`;
+      gradeValueEl.textContent = grade;
+      summaryBox.style.display = 'block';
+
+      submitted = true;
+      saveLockState({
+        status:'submitted',
+        timestamp: Date.now(),
+        score,
+        percent,
+        grade
+      });
+
+      const allInputs = quizForm.querySelectorAll('input, select');
+      allInputs.forEach(el => el.disabled = true);
+      submitBtn.disabled = true;
+      submitBtn.classList.add('hidden');
+
+      renderLockBox('submitted');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function restoreStateIfNeeded(){
+      const state = getLockState();
+      if(!state) return false;
+
+      if(state.status === 'invalidated'){
+        renderQuiz();
+        disableQuizUI();
+        renderLockBox('invalidated');
+        return true;
+      }
+
+      if(state.status === 'submitted'){
+        renderQuiz();
+        evaluateQuizFromCurrentState();
+        disableQuizUI();
+        renderLockBox('submitted');
+        return true;
+      }
+
+      return false;
+    }
+
+    function evaluateQuizFromCurrentState(){
+      let score = 0;
+
+      quizData.forEach(q => {
+        const resultBox = document.getElementById(`result_${q.id}`);
+        let correct = false;
+
+        if(q.type === 'mcq' || q.type === 'error' || q.type === 'fill'){
+          correct = false;
+          resultBox.className = 'result incorrect';
+          resultBox.innerHTML = `
+            <div class="status">A korábbi lezárás miatt a korábbi tanulói válaszok nem állíthatók vissza.</div>
+            <div class="small"><strong>Helyes válasz:</strong> ${esc(q.correct)}</div>
+          `;
+        }
+
+        if(q.type === 'pair'){
+          resultBox.className = 'result incorrect';
+          resultBox.innerHTML = `
+            <div class="status">A korábbi lezárás miatt a korábbi tanulói válaszok nem állíthatók vissza.</div>
+            ${q.pairs.map(item => `<div class="small"><strong>${esc(item.term)}:</strong> ${esc(item.definition)}</div>`).join('')}
+          `;
+        }
+
+        if(correct) score += 1;
+      });
+
+      const state = getLockState();
+      const percent = state && typeof state.percent === 'number' ? state.percent : 0;
+      const grade = state && state.grade ? state.grade : getGrade(percent);
+      const savedScore = state && typeof state.score === 'number' ? state.score : score;
+
+      correctCountEl.textContent = `${savedScore} / ${quizData.length}`;
+      percentValueEl.textContent = `${percent}%`;
+      gradeValueEl.textContent = grade;
+      summaryBox.style.display = 'block';
+      submitted = true;
+    }
+
+    submitBtn.addEventListener('click', evaluateQuiz);
+
+    document.addEventListener('visibilitychange', () => {
+      if(!pageInitialized || quizLocked || submitted) return;
+      if(document.hidden){
+        invalidateQuiz();
+      }
+    });
+
+    window.addEventListener('pagehide', () => {
+      if(!pageInitialized || quizLocked || submitted) return;
+      invalidateQuiz();
+    });
+
+    window.addEventListener('blur', () => {
+      if(!pageInitialized || quizLocked || submitted) return;
+      setTimeout(() => {
+        if(!document.hasFocus() && !document.hidden && !quizLocked && !submitted){
+          invalidateQuiz();
+        }
+      }, 200);
+    });
+
+    renderQuiz();
+    const restored = restoreStateIfNeeded();
+    pageInitialized = true;
+
+    if(restored){
+      // nincs további teendő
+    }
+  </script>
+</body>
+</html>
